@@ -33,7 +33,7 @@ namespace mc {
             // biome overrides only store y = 0 as they don't depend on y
                 return isGrass ? biomeGrassColors[biomeType] : biomeFoliageColors[biomeType];
 
-        const auto y = std::clamp(yLevel - SEA_LEVEL, 0, UINT8_MAX);
+        const auto y = std::clamp<int>(yLevel - SEA_LEVEL, 0, UINT8_MAX);
         return isGrass ? biomeGrassColors  [biomeType + UINT8_MAX * y]
                        : biomeFoliageColors[biomeType + UINT8_MAX * y];
     }
