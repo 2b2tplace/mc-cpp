@@ -1,6 +1,7 @@
 #include <mc_cpp/crypto/rsa.hpp>
 #include <openssl/pem.h>
 #include <iostream>
+#include <cstdio>
 
 namespace mc {
     auto generateRSAKeyPair(const size_t bits) -> EVP_PKEY* {
@@ -27,7 +28,13 @@ namespace mc {
     }
 
     auto loadRSAPrivateKey(const std::filesystem::path &filepath) -> EVP_PKEY* {
+#ifdef _WIN32
+        // path::c_str() is const wchar_t* on Windows; _wfopen keeps Unicode paths intact
+        // (a narrow fopen would go through the lossy ANSI code page).
+        auto *fp = _wfopen(filepath.c_str(), L"rb");
+#else
         auto *fp = fopen(filepath.c_str(), "rb");
+#endif
         if (!fp)
             return nullptr;
 

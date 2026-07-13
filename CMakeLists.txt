@@ -13,9 +13,17 @@ file(GLOB_RECURSE LIBS "include/*.hpp" "include/*.h" "include/*.cpp" "include/*.
 include_directories(mc_cpp ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 find_package(Boost REQUIRED COMPONENTS iostreams)
-link_libraries(z crypto)
 if(WIN32)
-    link_libraries(ws2_32)
+    # Bare `z`/`crypto` are Unix `-l` names that don't resolve on Windows: the
+    # crypto import lib is libcrypto.lib (not crypto.lib), and the provider's lib
+    # dir generally isn't on the linker's search path (so even a correctly-named
+    # zlib import lib wouldn't be found by bare name). find_package imported
+    # targets supply the resolved paths and correct names.
+    find_package(ZLIB REQUIRED)
+    find_package(OpenSSL REQUIRED)
+    link_libraries(ZLIB::ZLIB OpenSSL::Crypto ws2_32)
+else()
+    link_libraries(z crypto)
 endif()
 
 include(FetchContent)
