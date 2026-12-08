@@ -1,4 +1,5 @@
 #include <mc_cpp/registry/registries/blockstates.hpp>
+#include <mc_cpp/game/constants.hpp>
 
 namespace mc {
     DEFINE_ENTRY_FROM_JSON(BlockStateEntry);
@@ -105,20 +106,17 @@ namespace mc {
         blockStatePropertyMaps[additionalState] = properties;
         blockNameByState[additionalState] = blockName;
 
-        if (!blockTypeByName.contains(blockName)) {
-            blockTypeByName[blockName] = currentBlockTypeId;
-            blockTypeByState[additionalState] = currentBlockTypeId;
-            blockTypes.emplace_back(additionalState, additionalState);
-            currentBlockTypeId++;
-            return;
+        const auto [it, inserted] = blockTypeByName.try_emplace(blockName, blockTypes.size());
+        if (inserted) {
+            blockTypes.emplace_back(BlockType{additionalState, additionalState}, BlockStatePropertyMap{});
         }
-        const auto typeIndex = blockTypeByName.at(blockName);
+        const auto typeIndex = it->second;
         blockTypeByState[additionalState] = typeIndex;
         auto &[type, defaultProperties] = blockTypes[typeIndex];
         auto &[min, max] = type;
 
-        if (additionalState < min) min = additionalState;
-        if (additionalState > max) max = additionalState;
+        min = std::min(min, additionalState);
+        max = std::max(max, additionalState);
         if (defaultState) defaultProperties = properties;
     }
 }

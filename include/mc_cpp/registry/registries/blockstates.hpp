@@ -6,7 +6,6 @@
 #include <mc_cpp/common/macro_magic.hpp>
 #include <mc_cpp/common/json.hpp>
 #include <mc_cpp/game/block.hpp>
-#include <mc_cpp/game/constants.hpp>
 
 namespace mc {
 
