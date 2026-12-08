@@ -160,6 +160,14 @@ namespace mc {
         return blocks.blockType(state);
     }
 
+    auto MinecraftRegistry::blockDefaultProperties(const std::string_view name) const -> const BlockStatePropertyMap& {
+        return blocks.blockDefaultProperties(name);
+    }
+
+    auto MinecraftRegistry::blockDefaultProperties(const BlockState state) const -> const BlockStatePropertyMap& {
+        return blocks.blockDefaultProperties(state);
+    }
+
     auto MinecraftRegistry::blockStateColor(const RGBA &biomeColor, const BlockState state) const -> RGBA {
         const auto textureBrightness = blocks.blockStateRenderProperties(state).textureBrightness;
         if (isWaterBlock(state) || isGrassBlock(state) || isFoliageBlock(state))

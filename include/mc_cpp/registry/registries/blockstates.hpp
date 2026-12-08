@@ -15,6 +15,7 @@ namespace mc {
         NAMED_FIELD(std::string, name);
         NAMED_FIELD(int32_t, color);
         NAMED_FIELD(uint8_t, lightLevel);
+        NAMED_FIELD(bool, defaultState);
 
         DECLARE_ENTRY_BACKEND;
     };
@@ -58,7 +59,7 @@ namespace mc {
         absl::flat_hash_map<std::string, size_t> blockTypeByName;
         absl::flat_hash_map<BlockState, size_t> blockTypeByState;
 
-        std::vector<BlockType> blockTypes;
+        std::vector<std::pair<BlockType, BlockStatePropertyMap>> blockTypes;
         size_t currentBlockTypeId{};
 
         explicit BlockRegistry(const Registry<BlockStateEntry> &registry);
@@ -90,8 +91,14 @@ namespace mc {
         [[nodiscard]]
         auto blockType(BlockState state) const -> const BlockType&;
 
+        [[nodiscard]]
+        auto blockDefaultProperties(std::string_view name) const -> const BlockStatePropertyMap&;
+
+        [[nodiscard]]
+        auto blockDefaultProperties(BlockState state) const -> const BlockStatePropertyMap&;
+
     private:
-        auto extendBlockType(BlockState additionalState, const std::string &stateName) -> void;
+        auto extendBlockType(BlockState additionalState, const std::string &stateName, bool defaultState) -> void;
     };
     
 }

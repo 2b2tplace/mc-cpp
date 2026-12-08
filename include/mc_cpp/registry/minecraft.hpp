@@ -117,6 +117,12 @@ namespace mc {
         auto blockType(BlockState state) const -> const BlockType&;
 
         [[nodiscard]]
+        auto blockDefaultProperties(std::string_view name) const -> const BlockStatePropertyMap&;
+
+        [[nodiscard]]
+        auto blockDefaultProperties(BlockState state) const -> const BlockStatePropertyMap&;
+
+        [[nodiscard]]
         auto blockStateColor(const RGBA &biomeColor, BlockState state) const -> RGBA;
 
         [[nodiscard]]

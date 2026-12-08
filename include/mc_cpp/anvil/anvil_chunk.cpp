@@ -191,22 +191,31 @@ namespace mc {
                 auto name = std::string_view(fullName);
                 stripMinecraftNamespace(&name);
 
-                BlockStatePropertyMap map;
-                if (compound.containsNbt<NbtCompound>("Properties")) {
-                    const auto &properties = compound.readNbt<NbtCompound>("Properties");
-                    map.reserve(properties.entries.size());
-                    for (const auto &[key, value] : properties.entries) {
-                        if (value->getType() != NbtType::STRING) continue;
-
-                        map[key] = mc::get<std::string>(*value);
-                    }
-                }
                 const auto [min, max] = registry.blockType(name);
-                if (min == MISSING_BLOCK_STATE || max == MISSING_BLOCK_STATE) continue;
+                if (min == MISSING_BLOCK_STATE || max == MISSING_BLOCK_STATE) {
+                    blockStatePalette.push_back(0); // air as fallback, keep palette indices aligned
+                    continue;
+                }
+                const auto &defaults = registry.blockDefaultProperties(name);
+                const auto &properties = compound.containsNbt<NbtCompound>("Properties")
+                    ? compound.readNbt<NbtCompound>("Properties")
+                    : NbtCompound{};
 
-                BlockState foundState = MISSING_BLOCK_STATE;
+                const auto matches = [&](const auto &candidate) {
+                    return std::ranges::all_of(defaults, [&](const auto &entry) {
+                        const auto &[key, defaultValue] = entry;
+                        const auto &candidateValue = candidate.at(key);
+                        const auto it = properties.entries.find(key);
+
+                        if (it != properties.entries.end() && it->second->getType() == NbtType::STRING) {
+                            return candidateValue == mc::get<std::string>(*it->second);
+                        }
+                        return candidateValue == defaultValue;
+                    });
+                };
+                BlockState foundState = 0; // air as fallback
                 for (BlockState state = min; state <= max; state++) {
-                    if (map == registry.blockStatePropertyMap(state)) {
+                    if (matches(registry.blockStatePropertyMap(state))) {
                         foundState = state;
                         break;
                     }

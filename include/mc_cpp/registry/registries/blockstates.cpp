@@ -7,7 +7,7 @@ namespace mc {
     BlockRegistry::BlockRegistry(const Registry<BlockStateEntry> &registry) {
         renderProperties.reserve(registry.entries.size());
         blockStateByName.reserve(registry.entries.size());
-        for (const auto&[id, name, color, lightLevel] : registry.entries) {
+        for (const auto&[id, name, color, lightLevel, defaultState] : registry.entries) {
             const auto rgba = unpackARGB(color);
             auto illuminatedColor = rgba;
 
@@ -22,7 +22,7 @@ namespace mc {
             renderProperties[id] = BlockStateRenderProperties { id, name, rgba, colorBrightness(rgba), lightLevel, illuminatedColor };
             blockStateByName[name] = id;
             blockStateNameByState[id] = name;
-            extendBlockType(id, name);
+            extendBlockType(id, name, defaultState);
         }
     }
 
@@ -76,17 +76,31 @@ namespace mc {
         if (!blockTypeByName.contains(name))
             return MISSING_BLOCK_TYPE;
 
-        return blockTypes.at(blockTypeByName.at(name));
+        return blockTypes.at(blockTypeByName.at(name)).first;
     }
 
     auto BlockRegistry::blockType(const BlockState state) const -> const BlockType& {
         if (!blockTypeByState.contains(state))
             return MISSING_BLOCK_TYPE;
 
-        return blockTypes.at(blockTypeByState.at(state));
+        return blockTypes.at(blockTypeByState.at(state)).first;
     }
 
-    auto BlockRegistry::extendBlockType(const BlockState additionalState, const std::string &stateName) -> void {
+    auto BlockRegistry::blockDefaultProperties(const std::string_view name) const -> const BlockStatePropertyMap& {
+        if (!blockTypeByName.contains(name))
+            return MISSING_BLOCK_PROPERTY_MAP;
+
+        return blockTypes.at(blockTypeByName.at(name)).second;
+    }
+
+    auto BlockRegistry::blockDefaultProperties(const BlockState state) const -> const BlockStatePropertyMap& {
+        if (!blockTypeByState.contains(state))
+            return MISSING_BLOCK_PROPERTY_MAP;
+
+        return blockTypes.at(blockTypeByState.at(state)).second;
+    }
+
+    auto BlockRegistry::extendBlockType(const BlockState additionalState, const std::string &stateName, const bool defaultState) -> void {
         const auto [blockName, properties] = parseBlockStateProperties(stateName);
         blockStatePropertyMaps[additionalState] = properties;
         blockNameByState[additionalState] = blockName;
@@ -100,9 +114,11 @@ namespace mc {
         }
         const auto typeIndex = blockTypeByName.at(blockName);
         blockTypeByState[additionalState] = typeIndex;
-        auto&[min, max] = blockTypes[typeIndex];
+        auto &[type, defaultProperties] = blockTypes[typeIndex];
+        auto &[min, max] = type;
 
         if (additionalState < min) min = additionalState;
         if (additionalState > max) max = additionalState;
+        if (defaultState) defaultProperties = properties;
     }
 }
