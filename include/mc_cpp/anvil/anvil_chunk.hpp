@@ -46,7 +46,7 @@ namespace mc::anvil {
 
     template<>
     struct SectionDataInfo<Biomes> {
-        static constexpr uint8_t paletteMinBits = 0;
+        static constexpr uint8_t paletteMinBits = 1;
         static constexpr uint8_t paletteMaxBits = 3;
         static constexpr uint8_t sidelength = SECTION_SIDELENGTH_BIOMES;
         static constexpr size_t sectionSize = SECTION_SIZE_BIOMES;
@@ -88,33 +88,8 @@ namespace mc::anvil {
 
     template<typename SectionDataType>
     [[nodiscard]]
-    static uint64_t getBitsPerIndex(const size_t length) {
-        return std::max<uint64_t>(std::bit_width(std::max(static_cast<uint64_t>(length), static_cast<uint64_t>(1)) - 1), SectionDataInfo<SectionDataType>::paletteMinBits);
-    }
-
-    template<typename SectionDataType>
-    void unpackPalettedDataPre1_16(const PackedData &data, const Palette &palette, UnpackedData<SectionDataType> &unpacked) {
-        const auto bitsPerValue = getBitsPerIndex<SectionDataType>(palette.size());
-        const auto individualValueMask = (1 << bitsPerValue) - 1;
-        const auto blocksPerLong = 64 / bitsPerValue;
-
-        for (size_t i = 0; i < SectionDataInfo<SectionDataType>::sectionSize; i++) {
-            const auto startLong = i * bitsPerValue / 64;
-            const auto startOffset = i * bitsPerValue % 64;
-            const auto endLong = ((i + 1) * bitsPerValue - 1) / 64;
-
-            assert(startLong < data.size());
-            uint16_t value;
-            if (startLong == endLong) {
-                value = static_cast<uint16_t>(data[startLong] >> startOffset);
-            } else {
-                const auto endOffset = 64 - startOffset;
-                assert(endLong < data.size());
-                value = static_cast<uint16_t>(data[startLong] >> startOffset | data[endLong] << endOffset);
-            }
-            value &= individualValueMask;
-            unpacked[i] = value;
-        }
+    static uint8_t getBitsPerIndex(const size_t length) {
+        return std::max<uint8_t>(std::bit_width(length - 1), SectionDataInfo<SectionDataType>::paletteMinBits);
     }
 
     template<typename SectionDataType>
