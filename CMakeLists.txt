@@ -58,6 +58,7 @@ target_compile_definitions(mc_cpp PUBLIC $<$<CONFIG:Debug>:DEBUG_MODE> BOTCRAFT_
 target_include_directories(mc_cpp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(mc_cpp
         PUBLIC absl::flat_hash_map
+        PUBLIC absl::btree
         PUBLIC protocolCraft
         PUBLIC fmt
         PUBLIC result_cpp
